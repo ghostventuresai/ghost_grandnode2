@@ -48,7 +48,8 @@ public class EmailAccountServiceTests
     [TestMethod]
     public async Task DeleteEmailAccount_InvokeExpectedMethods()
     {
-        _repository.Setup(r => r.Table).Returns(new List<EmailAccount> { new(), new() }.AsQueryable());
+        _cacheMock.Setup(c => c.GetAsync(It.IsAny<string>(), It.IsAny<Func<Task<List<EmailAccount>>>>()))
+            .Returns(Task.FromResult(new List<EmailAccount> { new(), new() }));
         await _service.DeleteEmailAccount(new EmailAccount());
         _repository.Verify(c => c.DeleteAsync(It.IsAny<EmailAccount>()), Times.Once);
         _mediatorMock.Verify(c => c.Publish(It.IsAny<EntityDeleted<EmailAccount>>(), default), Times.Once);
@@ -56,10 +57,11 @@ public class EmailAccountServiceTests
     }
 
     [TestMethod]
-    public async Task DeleteEmailAccount_ExistOnlyOneAccount_ThrowException()
+    public void DeleteEmailAccount_ExistOnlyOneAccount_ThrowException()
     {
         //we can't delete account if exist only one
-        _repository.Setup(r => r.Table).Returns(new List<EmailAccount> { new() }.AsQueryable());
-        await Assert.ThrowsExactlyAsync<GrandException>(async () => await _service.DeleteEmailAccount(new EmailAccount()));
+        _cacheMock.Setup(c => c.GetAsync(It.IsAny<string>(), It.IsAny<Func<Task<List<EmailAccount>>>>()))
+            .Returns(Task.FromResult(new List<EmailAccount> { new() }));
+        Assert.ThrowsExactlyAsync<GrandException>(async () => await _service.DeleteEmailAccount(new EmailAccount()));
     }
 }

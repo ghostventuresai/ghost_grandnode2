@@ -47,14 +47,15 @@ public class EmailAccountController : BaseAdminController
     [PermissionAuthorizeAction(PermissionActionName.List)]
     public async Task<IActionResult> List(DataSourceRequest command)
     {
-        var emailAccounts = await _emailAccountService.GetAllEmailAccounts(pageIndex: command.Page - 1, pageSize: command.PageSize);
-        var emailAccountModels = emailAccounts.Select(x => x.ToModel()).ToList();
+        var emailAccountModels = (await _emailAccountService.GetAllEmailAccounts())
+            .Select(x => x.ToModel())
+            .ToList();
         foreach (var eam in emailAccountModels)
             eam.IsDefaultEmailAccount = eam.Id == _emailAccountSettings.DefaultEmailAccountId;
 
         var gridModel = new DataSourceResult {
             Data = emailAccountModels,
-            Total = emailAccounts.TotalCount
+            Total = emailAccountModels.Count
         };
 
         return Json(gridModel);
@@ -77,9 +78,9 @@ public class EmailAccountController : BaseAdminController
     }
 
     [PermissionAuthorizeAction(PermissionActionName.Create)]
-    public async Task<IActionResult> Create()
+    public IActionResult Create()
     {
-        var model = await _emailAccountViewModelService.PrepareEmailAccountModel();
+        var model = _emailAccountViewModelService.PrepareEmailAccountModel();
         return View(model);
     }
 
@@ -107,9 +108,7 @@ public class EmailAccountController : BaseAdminController
             //No email account found with the specified id
             return RedirectToAction("List");
 
-        var model = emailAccount.ToModel();
-        await _emailAccountViewModelService.PrepareAvailableStores(model);
-        return View(model);
+        return View(emailAccount.ToModel());
     }
 
     [HttpPost]

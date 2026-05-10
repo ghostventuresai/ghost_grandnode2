@@ -12,8 +12,7 @@ public class EmailAccountProfile : Profile, IAutoMapperProfile
         CreateMap<EmailAccount, EmailAccountModel>()
             .ForMember(dest => dest.Password, mo => mo.Ignore())
             .ForMember(dest => dest.IsDefaultEmailAccount, mo => mo.Ignore())
-            .ForMember(dest => dest.SendTestEmailTo, mo => mo.Ignore())
-            .ForMember(dest => dest.AvailableStores, mo => mo.Ignore());
+            .ForMember(dest => dest.SendTestEmailTo, mo => mo.Ignore());
 
         CreateMap<EmailAccountModel, EmailAccount>()
             .ForMember(dest => dest.Id, mo => mo.Ignore())
